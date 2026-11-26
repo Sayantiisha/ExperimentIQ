@@ -1,0 +1,37 @@
+
+# ==============================
+# Dependencies
+# ==============================
+
+# Backend Framework
+fastapi
+uvicorn[standard]
+pydantic
+python-multipart
+
+# Data Processing
+numpy
+pandas
+
+# Statistical Analysis
+scipy
+statsmodels
+scikit-learn
+
+# Bayesian Analysis
+pymc
+arviz
+
+# Causal Inference
+dowhy
+econml
+
+# Data Visualization
+plotly
+
+# Testing
+pytest
+httpx
+
+# Utilities
+joblib

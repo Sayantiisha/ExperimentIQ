@@ -1,0 +1,50 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f3f6fb;
+  color: #1e293b;
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+  text-align: center;
+}
+
+.app h1 {
+  font-size: 42px;
+  color: #2563eb;
+  margin-bottom: 12px;
+}
+
+.app p {
+  color: #64748b;
+  margin-bottom: 30px;
+}
+
+.status-card {
+  background: white;
+  padding: 30px 50px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.status-card h2 {
+  font-size: 20px;
+  margin-bottom: 15px;
+}
+
+.status-card h3 {
+  color: #16a34a;
+  font-size: 22px;
+}
