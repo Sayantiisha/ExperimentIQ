@@ -115,3 +115,11 @@ class BayesianABRequest(BaseModel):
     tune: int = Field(default=1000, ge=500, le=10000)
     random_seed: int = 42
 
+
+
+class PSMRequest(BaseModel):
+    data: List[Dict[str, float]]
+    treatment_col: str
+    outcome_col: str
+    covariate_cols: List[str]
+    caliper: float = Field(default=0.2, gt=0)
