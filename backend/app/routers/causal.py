@@ -5,6 +5,8 @@ from fastapi import APIRouter, HTTPException
 
 from app.schemas.analysis import PSMRequest
 
+from app.schemas.analysis import DiDRequest
+
 from app.causal.propensity_score import (
     propensity_score_matching,
 )
@@ -14,6 +16,9 @@ from app.causal.diagnostics import (
     plot_propensity_score_overlap,
 )
 
+from app.causal.difference_in_differences import (
+    difference_in_differences,
+)
 
 router = APIRouter(
     prefix="/causal",
@@ -77,4 +82,50 @@ def run_propensity_score_matching(request: PSMRequest):
         raise HTTPException(
             status_code=500,
             detail=f"PSM analysis failed: {str(error)}",
+        )
+
+
+
+# ==========================================
+# DIFFERENCE-IN-DIFFERENCES
+# ==========================================
+
+@router.post("/difference-in-differences")
+def run_difference_in_differences(request: DiDRequest):
+
+    try:
+        df = pd.DataFrame(request.data)
+
+        result = difference_in_differences(
+            data=df,
+            outcome_col=request.outcome_col,
+            treatment_col=request.treatment_col,
+            time_col=request.time_col,
+        )
+
+        return {
+            "status": "success",
+            "analysis": "Difference-in-Differences",
+            "result": result,
+            "assumptions": [
+                "Parallel trends between treatment and control groups.",
+                "No major spillover effects.",
+                "No simultaneous intervention affecting only the treatment group."
+            ],
+            "interpretation": (
+                "The DiD estimate represents the difference in "
+                "outcome changes between the treatment and control groups."
+            ),
+        }
+
+    except (ValueError, KeyError, TypeError) as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error),
+        )
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail=f"DiD analysis failed: {str(error)}",
         )
