@@ -103,3 +103,15 @@ class SequentialTestingRequest(BaseModel):
     z_statistic: float
     information_fraction: float = Field(gt=0, le=1)
     alpha: float = Field(default=0.05, gt=0, lt=1)
+
+
+
+class BayesianABRequest(BaseModel):
+    successes_a: int = Field(ge=0)
+    total_a: int = Field(gt=0)
+    successes_b: int = Field(ge=0)
+    total_b: int = Field(gt=0)
+    draws: int = Field(default=2000, ge=500, le=10000)
+    tune: int = Field(default=1000, ge=500, le=10000)
+    random_seed: int = 42
+
