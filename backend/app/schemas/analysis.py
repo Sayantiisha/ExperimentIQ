@@ -87,3 +87,14 @@ class SyntheticControlRequest(BaseModel):
     outcome_col: str
     treated_unit: str
     intervention_time: float
+
+
+from app.statistics.multiple_testing import (
+    apply_multiple_testing_correction,
+)
+
+class MultipleTestingRequest(BaseModel):
+    p_values: List[float]
+    alpha: float = Field(default=0.05, gt=0, lt=1)
+
+

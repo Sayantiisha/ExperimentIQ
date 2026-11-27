@@ -1,5 +1,6 @@
 
 from fastapi import APIRouter, HTTPException
+from app.schemas.analysis import MultipleTestingRequest
 
 from app.schemas.analysis import (
     ContinuousSampleSizeRequest,
@@ -16,6 +17,10 @@ from app.statistics.sample_size import (
 from app.statistics.hypothesis_testing import (
     compare_means,
     compare_proportions,
+)
+
+from app.statistics.multiple_testing import (
+    apply_multiple_testing_correction,
 )
 
 
@@ -142,6 +147,39 @@ def ab_test_proportions(request: ProportionComparisonRequest):
         return {
             "status": "success",
             "analysis": "Two-Proportion Z-Test",
+            "result": result,
+        }
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error),
+        )
+
+
+
+# ==========================================
+# MULTIPLE TESTING CORRECTION
+# ==========================================
+
+@router.post("/multiple-testing")
+def multiple_testing(request: MultipleTestingRequest):
+
+    try:
+        if not request.p_values:
+            raise ValueError("At least one p-value is required.")
+
+        if any(p < 0 or p > 1 for p in request.p_values):
+            raise ValueError("P-values must be between 0 and 1.")
+
+        result = apply_multiple_testing_correction(
+            p_values=request.p_values,
+            alpha=request.alpha,
+        )
+
+        return {
+            "status": "success",
+            "analysis": "Multiple Testing Correction",
             "result": result,
         }
 
