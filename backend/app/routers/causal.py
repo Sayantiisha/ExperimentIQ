@@ -7,6 +7,10 @@ from app.schemas.analysis import PSMRequest
 
 from app.schemas.analysis import DiDRequest
 
+from app.schemas.analysis import SyntheticControlRequest
+
+from app.causal.synthetic_control import synthetic_control
+
 from app.causal.propensity_score import (
     propensity_score_matching,
 )
@@ -128,4 +132,68 @@ def run_difference_in_differences(request: DiDRequest):
         raise HTTPException(
             status_code=500,
             detail=f"DiD analysis failed: {str(error)}",
+        )
+
+
+
+# ==========================================
+# SYNTHETIC CONTROL
+# ==========================================
+
+@router.post("/synthetic-control")
+def run_synthetic_control(request: SyntheticControlRequest):
+
+    try:
+        df = pd.DataFrame(request.data)
+
+        # Validate required columns
+        if request.unit_col not in df.columns:
+            raise ValueError(
+                f"Unit column '{request.unit_col}' not found. "
+                f"Available columns: {list(df.columns)}"
+            )
+
+        # Normalize text for matching, without changing the original data
+        available_units = df[request.unit_col].dropna().unique()
+
+        requested_unit = str(request.treated_unit).strip().casefold()
+
+        matching_units = [
+            unit for unit in available_units
+            if str(unit).strip().casefold() == requested_unit
+        ]
+
+        if not matching_units:
+            raise ValueError(
+                f"Treated unit '{request.treated_unit}' not found. "
+                f"Available units: {[str(unit) for unit in available_units]}"
+            )
+
+        treated_unit = matching_units[0]
+
+        result = synthetic_control(
+            data=df,
+            unit_col=request.unit_col,
+            time_col=request.time_col,
+            outcome_col=request.outcome_col,
+            treated_unit=treated_unit,
+            intervention_time=request.intervention_time,
+        )
+
+        return {
+            "status": "success",
+            "analysis": "Synthetic Control",
+            "result": result,
+            "assumptions": [
+                "Suitable untreated donor units are available.",
+                "Pre-intervention fit is sufficiently good.",
+                "No major spillover effects occur.",
+                "No simultaneous intervention uniquely affects the treated unit."
+            ],
+        }
+
+    except (ValueError, KeyError, TypeError) as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error),
         )

@@ -1,7 +1,7 @@
 
 from typing import Dict, List
 from pydantic import BaseModel, Field
-
+from typing import Any, Dict, List
 
 # ==========================================
 # SAMPLE SIZE CALCULATOR
@@ -81,12 +81,13 @@ class DiDRequest(BaseModel):
 # ==========================================
 
 class SyntheticControlRequest(BaseModel):
-    data: List[Dict[str, float]]
+    data: List[Dict[str, Any]]
     unit_col: str
     time_col: str
     outcome_col: str
     treated_unit: str
     intervention_time: float
+
 
 
 from app.statistics.multiple_testing import (
@@ -123,3 +124,14 @@ class PSMRequest(BaseModel):
     outcome_col: str
     covariate_cols: List[str]
     caliper: float = Field(default=0.2, gt=0)
+
+
+
+
+# class SyntheticControlRequest(BaseModel):
+#     data: List[Dict[str, float]]
+#     unit_col: str
+#     time_col: str
+#     outcome_col: str
+#     treated_unit: str
+#     intervention_time: float

@@ -3,6 +3,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.routers.statistics import router as statistics_router
 from app.routers.causal import router as causal_router
+from app.routers.upload import router as upload_router
+
 
 app = FastAPI(
     title="ExperimentIQ API",
@@ -21,6 +23,7 @@ app.add_middleware(
 
 app.include_router(statistics_router)
 app.include_router(causal_router)
+app.include_router(upload_router)
 
 @app.get("/")
 def home():
