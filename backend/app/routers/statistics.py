@@ -1,6 +1,7 @@
 
 from fastapi import APIRouter, HTTPException
 from app.schemas.analysis import MultipleTestingRequest
+from app.schemas.analysis import SequentialTestingRequest
 
 from app.schemas.analysis import (
     ContinuousSampleSizeRequest,
@@ -22,6 +23,12 @@ from app.statistics.hypothesis_testing import (
 from app.statistics.multiple_testing import (
     apply_multiple_testing_correction,
 )
+
+from app.statistics.sequential_testing import (
+    obrien_fleming_boundary,
+    evaluate_sequential_result,
+)
+
 
 
 router = APIRouter(
@@ -184,6 +191,46 @@ def multiple_testing(request: MultipleTestingRequest):
         }
 
     except Exception as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error),
+        )
+
+
+
+# ==========================================
+# SEQUENTIAL TESTING
+# ==========================================
+
+@router.post("/sequential-test")
+def sequential_test(request: SequentialTestingRequest):
+
+    try:
+        boundary = obrien_fleming_boundary(
+            information_fraction=request.information_fraction,
+            alpha=request.alpha,
+        )
+
+        decision = evaluate_sequential_result(
+            z_statistic=request.z_statistic,
+            information_fraction=request.information_fraction,
+            alpha=request.alpha,
+        )
+
+        return {
+            "status": "success",
+            "analysis": "O'Brien-Fleming Sequential Testing",
+            "information_fraction": request.information_fraction,
+            "z_statistic": request.z_statistic,
+            "boundary": boundary,
+            "decision": decision,
+            "warning": (
+                "Use only at prespecified analysis checkpoints. "
+                "Do not repeatedly inspect ordinary p-values."
+            ),
+        }
+
+    except (ValueError, TypeError) as error:
         raise HTTPException(
             status_code=400,
             detail=str(error),

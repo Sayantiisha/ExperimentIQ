@@ -98,3 +98,8 @@ class MultipleTestingRequest(BaseModel):
     alpha: float = Field(default=0.05, gt=0, lt=1)
 
 
+
+class SequentialTestingRequest(BaseModel):
+    z_statistic: float
+    information_fraction: float = Field(gt=0, le=1)
+    alpha: float = Field(default=0.05, gt=0, lt=1)
