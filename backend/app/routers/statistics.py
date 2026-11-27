@@ -1,0 +1,152 @@
+
+from fastapi import APIRouter, HTTPException
+
+from app.schemas.analysis import (
+    ContinuousSampleSizeRequest,
+    ProportionSampleSizeRequest,
+    MeanComparisonRequest,
+    ProportionComparisonRequest,
+)
+
+from app.statistics.sample_size import (
+    calculate_continuous_sample_size,
+    calculate_proportion_sample_size,
+)
+
+from app.statistics.hypothesis_testing import (
+    compare_means,
+    compare_proportions,
+)
+
+
+router = APIRouter(
+    prefix="/statistics",
+    tags=["Statistical Analysis"],
+)
+
+
+# ==========================================
+# CONTINUOUS SAMPLE SIZE
+# ==========================================
+
+@router.post("/sample-size/continuous")
+def continuous_sample_size(request: ContinuousSampleSizeRequest):
+
+    try:
+        result = calculate_continuous_sample_size(
+            standard_deviation=request.standard_deviation,
+            minimum_detectable_effect=request.minimum_detectable_effect,
+            alpha=request.alpha,
+            power=request.power,
+        )
+
+        return {
+            "status": "success",
+            "analysis": "Continuous Sample Size",
+            "result": result,
+        }
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error),
+        )
+
+
+# ==========================================
+# PROPORTION SAMPLE SIZE
+# ==========================================
+
+@router.post("/sample-size/proportion")
+def proportion_sample_size(request: ProportionSampleSizeRequest):
+
+    try:
+        result = calculate_proportion_sample_size(
+            baseline_rate=request.baseline_rate,
+            minimum_detectable_effect=request.minimum_detectable_effect,
+            alpha=request.alpha,
+            power=request.power,
+        )
+
+        return {
+            "status": "success",
+            "analysis": "Proportion Sample Size",
+            "result": result,
+        }
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error),
+        )
+
+
+# ==========================================
+# WELCH'S T-TEST
+# ==========================================
+
+@router.post("/ab-test/means")
+def ab_test_means(request: MeanComparisonRequest):
+
+    try:
+        if len(request.group_a) < 2 or len(request.group_b) < 2:
+            raise ValueError(
+                "Each group must contain at least two observations."
+            )
+
+        result = compare_means(
+            group_a=request.group_a,
+            group_b=request.group_b,
+            alpha=request.alpha,
+        )
+
+        return {
+            "status": "success",
+            "analysis": "Welch's Independent T-Test",
+            "result": result,
+        }
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error),
+        )
+
+
+# ==========================================
+# PROPORTION TEST
+# ==========================================
+
+@router.post("/ab-test/proportions")
+def ab_test_proportions(request: ProportionComparisonRequest):
+
+    try:
+        if request.successes_a > request.total_a:
+            raise ValueError(
+                "Group A successes cannot exceed total observations."
+            )
+
+        if request.successes_b > request.total_b:
+            raise ValueError(
+                "Group B successes cannot exceed total observations."
+            )
+
+        result = compare_proportions(
+            successes_a=request.successes_a,
+            total_a=request.total_a,
+            successes_b=request.successes_b,
+            total_b=request.total_b,
+            alpha=request.alpha,
+        )
+
+        return {
+            "status": "success",
+            "analysis": "Two-Proportion Z-Test",
+            "result": result,
+        }
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error),
+        )

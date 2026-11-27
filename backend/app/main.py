@@ -1,6 +1,7 @@
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from app.routers.statistics import router as statistics_router
 
 app = FastAPI(
     title="ExperimentIQ API",
@@ -17,6 +18,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(statistics_router)
 
 @app.get("/")
 def home():
