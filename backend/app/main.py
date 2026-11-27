@@ -8,34 +8,61 @@ from app.routers.upload import router as upload_router
 
 app = FastAPI(
     title="ExperimentIQ API",
-    description="Experimentation and Causal Inference Platform",
+    description=(
+        "An Experimentation and Causal Inference Platform "
+        "for statistical analysis, A/B testing, and causal estimation."
+    ),
     version="1.0.0"
 )
 
-# Allow requests from the React frontend
+
+# ==========================================
+# CORS CONFIGURATION
+# ==========================================
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
+
+# ==========================================
+# REGISTER API ROUTERS
+# ==========================================
+
 app.include_router(statistics_router)
 app.include_router(causal_router)
 app.include_router(upload_router)
 
+
+# ==========================================
+# ROOT ENDPOINT
+# ==========================================
+
 @app.get("/")
-def home():
+def root():
+
     return {
         "message": "Welcome to ExperimentIQ API",
-        "status": "running"
+        "status": "running",
+        "version": "1.0.0",
     }
 
 
+# ==========================================
+# HEALTH CHECK
+# ==========================================
+
 @app.get("/health/")
 def health_check():
+
     return {
         "status": "healthy",
-        "project": "ExperimentIQ"
+        "project": "ExperimentIQ",
     }
