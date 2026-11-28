@@ -208,12 +208,12 @@ const navigation = [
   name: "Multiple Testing",
   path: "/multiple-testing",
   icon: ListChecks,
-},
-{
+  },
+  {
   name: "Sequential Testing",
   path: "/sequential-testing",
   icon: Timer,
-},
+  },
 ];
 
 export default function Sidebar() {
