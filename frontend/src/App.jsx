@@ -1,37 +1,43 @@
 
-import { useEffect, useState } from "react";
-import { checkBackendHealth } from "./api";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import "./App.css";
+import MainLayout from "./layouts/MainLayout";
+import Dashboard from "./pages/Dashboard";
+import ExperimentDesigner from "./pages/ExperimentDesigner";
+import SampleSize from "./pages/SampleSize";
+import ABTesting from "./pages/ABTesting";
+import Bayesian from "./pages/Bayesian";
+import PSM from "./pages/PSM";
+import DiD from "./pages/DiD";
+import SyntheticControl from "./pages/SyntheticControl";
+import DatasetUpload from "./pages/DatasetUpload";
+import Settings from "./pages/Settings";
+import MultipleTesting from "./pages/MultipleTesting";
+import SequentialTesting from "./pages/SequentialTesting";
 
-function App() {
-  const [backendStatus, setBackendStatus] = useState("Checking...");
 
-  useEffect(() => {
-    async function getHealth() {
-      const data = await checkBackendHealth();
 
-      if (data && data.status === "healthy") {
-        setBackendStatus("Connected");
-      } else {
-        setBackendStatus("Disconnected");
-      }
-    }
-
-    getHealth();
-  }, []);
-
+export default function App() {
   return (
-    <div className="app">
-      <h1>ExperimentIQ</h1>
+    <BrowserRouter>
+      <Routes>
+        <Route element={<MainLayout />}>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/experiments" element={<ExperimentDesigner />} />
+          <Route path="/sample-size" element={<SampleSize />} />
+          <Route path="/ab-testing" element={<ABTesting />} />
+          <Route path="/bayesian" element={<Bayesian />} />
+          <Route path="/psm" element={<PSM />} />
+          <Route path="/did" element={<DiD />} />
+          <Route path="/synthetic-control" element={<SyntheticControl />} />
+          <Route path="/upload" element={<DatasetUpload />} />
+          <Route path="/settings" element={<Settings />} />
+          <Route path="/multiple-testing" element={<MultipleTesting />} />
+          <Route path="/sequential-testing" element={<SequentialTesting />} />
 
-      <p>Experimentation and Causal Inference Platform</p>
 
-      <div className="status-card">
-        <h2>Backend Connection</h2>
-        <h3>{backendStatus}</h3>
-      </div>
-    </div>
+        </Route>
+      </Routes>
+    </BrowserRouter>
   );
 }
-
-export default App;
