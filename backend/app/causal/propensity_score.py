@@ -213,24 +213,62 @@ def propensity_score_matching(
             ),
         })
 
+    # return {
+    #     "method": "One-to-one Propensity Score Matching",
+    #     "matching_with_replacement": True,
+    #     "caliper": caliper,
+    #     "treated_count": len(treated),
+    #     "control_count": len(control),
+    #     "matched_pairs": len(matched_treated),
+    #     "unmatched_treated": (
+    #         len(treated) - len(matched_treated)
+    #     ),
+    #     "att": round(att, 4),
+    #     "mean_treated_outcome": round(
+    #         float(matched_treated[outcome_col].mean()), 4
+    #     ),
+    #     "mean_matched_control_outcome": round(
+    #         float(matched_control[outcome_col].mean()), 4
+    #     ),
+    #     "covariate_balance": balance,
+    #     "matched_treated": matched_treated.to_dict("records"),
+    #     "matched_control": matched_control.to_dict("records"),
+    # }
+
     return {
-        "method": "One-to-one Propensity Score Matching",
-        "matching_with_replacement": True,
-        "caliper": caliper,
-        "treated_count": len(treated),
-        "control_count": len(control),
-        "matched_pairs": len(matched_treated),
-        "unmatched_treated": (
-            len(treated) - len(matched_treated)
-        ),
-        "att": round(att, 4),
-        "mean_treated_outcome": round(
-            float(matched_treated[outcome_col].mean()), 4
-        ),
-        "mean_matched_control_outcome": round(
-            float(matched_control[outcome_col].mean()), 4
-        ),
-        "covariate_balance": balance,
-        "matched_treated": matched_treated.to_dict("records"),
-        "matched_control": matched_control.to_dict("records"),
-    }
+    "method": "One-to-one Propensity Score Matching",
+    "matching_with_replacement": True,
+    "caliper": caliper,
+
+    "treated_count": len(treated),
+    "control_count": len(control),
+    "matched_pairs": len(matched_treated),
+
+    "unmatched_treated": (
+        len(treated) - len(matched_treated)
+    ),
+
+    "att": round(att, 4),
+
+    "mean_treated_outcome": round(
+        float(matched_treated[outcome_col].mean()), 4
+    ),
+
+    "mean_matched_control_outcome": round(
+        float(matched_control[outcome_col].mean()), 4
+    ),
+
+    "covariate_balance": balance,
+
+    "propensity_scores": df[
+        [treatment_col, "propensity_score"]
+    ].to_dict("records"),
+
+    "propensity_score_column": "propensity_score",
+
+    "matched_treated": matched_treated.to_dict("records"),
+    "matched_control": matched_control.to_dict("records"),
+}
+
+
+    

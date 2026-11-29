@@ -34,12 +34,105 @@ router = APIRouter(
 # PROPENSITY SCORE MATCHING
 # ==========================================
 
+
+
+@router.post("/psm")
+# def run_propensity_score_matching(request: PSMRequest):
+
+#     try:
+#         df = pd.DataFrame(request.data)
+
+#         # Run propensity score matching
+#         result = propensity_score_matching(
+#             data=df,
+#             treatment_col=request.treatment_col,
+#             outcome_col=request.outcome_col,
+#             covariate_cols=request.covariate_cols,
+#             caliper=request.caliper,
+#         )
+
+#         # Prepare matched datasets
+#         matched_treated = pd.DataFrame(
+#             result["matched_treated"]
+#         )
+
+#         matched_control = pd.DataFrame(
+#             result["matched_control"]
+#         )
+
+#         # Generate covariate balance report
+#         balance_report = generate_balance_report(
+#             original_data=df,
+#             matched_treated=matched_treated,
+#             matched_control=matched_control,
+#             covariate_cols=request.covariate_cols,
+#         )
+
+#         # Add calculated propensity scores to original data
+#         overlap_data = df.copy()
+
+#         score_records = result["propensity_scores"]
+
+#         if len(score_records) != len(overlap_data):
+#             raise ValueError(
+#                 "Propensity score count does not match dataset size."
+#             )
+
+#         overlap_data["propensity_score"] = [
+#             item["propensity_score"]
+#             for item in score_records
+#         ]
+
+#         print("DEBUG: Result keys:", result.keys())
+
+#         print(
+#         "DEBUG: Propensity score records:",
+#         result.get("propensity_scores", [])[:2]
+#         )
+
+#         print(
+#     "DEBUG: Overlap data columns:",
+#     overlap_data.columns.tolist()
+#         )
+
+#         print(
+#     "DEBUG: Overlap data preview:",
+#     overlap_data.head(2).to_dict("records")
+#         )
+
+#         # Generate overlap chart
+#         overlap_figure = plot_propensity_score_overlap(
+#             overlap_data,
+#             treatment_col=request.treatment_col,
+#         )
+
+#         return {
+#             "status": "success",
+#             "analysis": "Propensity Score Matching",
+#             "result": result,
+#             "balance_report": balance_report,
+#             "overlap_chart": overlap_figure.to_json(),
+#         }
+
+#     except (ValueError, KeyError, TypeError) as error:
+#         raise HTTPException(
+#             status_code=400,
+#             detail=str(error),
+#         )
+
+#     except Exception as error:
+#         raise HTTPException(
+#             status_code=500,
+#             detail=f"PSM analysis failed: {str(error)}",
+#         )
+
+
 @router.post("/psm")
 def run_propensity_score_matching(request: PSMRequest):
-
     try:
         df = pd.DataFrame(request.data)
 
+        # Run propensity score matching
         result = propensity_score_matching(
             data=df,
             treatment_col=request.treatment_col,
@@ -48,14 +141,11 @@ def run_propensity_score_matching(request: PSMRequest):
             caliper=request.caliper,
         )
 
-        matched_treated = pd.DataFrame(
-            result["matched_treated"]
-        )
+        # Prepare matched datasets
+        matched_treated = pd.DataFrame(result["matched_treated"])
+        matched_control = pd.DataFrame(result["matched_control"])
 
-        matched_control = pd.DataFrame(
-            result["matched_control"]
-        )
-
+        # Generate balance report
         balance_report = generate_balance_report(
             original_data=df,
             matched_treated=matched_treated,
@@ -63,8 +153,29 @@ def run_propensity_score_matching(request: PSMRequest):
             covariate_cols=request.covariate_cols,
         )
 
+        # Add propensity scores to original data
+        overlap_data = df.copy()
+        score_records = result["propensity_scores"]
+
+        if len(score_records) != len(overlap_data):
+            raise ValueError(
+                "Propensity score count does not match dataset size."
+            )
+
+        overlap_data["propensity_score"] = [
+            item["propensity_score"]
+            for item in score_records
+        ]
+
+        # Debug information
+        print("DEBUG: Result keys:", result.keys())
+        print("DEBUG: Propensity score records:", score_records[:2])
+        print("DEBUG: Overlap data columns:", overlap_data.columns.tolist())
+        print("DEBUG: Overlap data preview:", overlap_data.head(2).to_dict("records"))
+
+        # Generate overlap chart
         overlap_figure = plot_propensity_score_overlap(
-            df,
+            overlap_data,
             treatment_col=request.treatment_col,
         )
 
@@ -77,17 +188,13 @@ def run_propensity_score_matching(request: PSMRequest):
         }
 
     except (ValueError, KeyError, TypeError) as error:
-        raise HTTPException(
-            status_code=400,
-            detail=str(error),
-        )
+        raise HTTPException(status_code=400, detail=str(error))
 
     except Exception as error:
         raise HTTPException(
             status_code=500,
             detail=f"PSM analysis failed: {str(error)}",
         )
-
 
 
 # ==========================================
