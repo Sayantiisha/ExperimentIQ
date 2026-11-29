@@ -43,6 +43,35 @@ export default function ABTesting() {
     setResult(null);
   };
 
+  const getGroupValues = (input) => {
+    const values = input
+      .split(",")
+      .map((value) => value.trim())
+      .filter((value) => value !== "")
+      .map(Number);
+
+    if (values.length < 2) {
+      throw new Error(
+        "Enter at least two observations in each group."
+      );
+    }
+
+    if (values.some((value) => !Number.isFinite(value))) {
+      throw new Error(
+        "Enter only valid numeric observations separated by commas."
+      );
+    }
+
+    return values;
+  };
+
+  const calculateMean = (values) => {
+    return (
+      values.reduce((sum, value) => sum + value, 0) /
+      values.length
+    );
+  };
+
   const runAnalysis = async (event) => {
     event.preventDefault();
 
@@ -62,36 +91,8 @@ export default function ABTesting() {
       let response;
 
       if (method === "means") {
-        const groupAValues = form.group_a
-          .split(",")
-          .map((value) => value.trim())
-          .filter((value) => value !== "")
-          .map(Number);
-
-        const groupBValues = form.group_b
-          .split(",")
-          .map((value) => value.trim())
-          .filter((value) => value !== "")
-          .map(Number);
-
-        if (
-          groupAValues.length < 2 ||
-          groupBValues.length < 2
-        ) {
-          throw new Error(
-            "Enter at least two observations in each group."
-          );
-        }
-
-        if (
-          [...groupAValues, ...groupBValues].some(
-            (value) => !Number.isFinite(value)
-          )
-        ) {
-          throw new Error(
-            "Enter only valid numeric observations separated by commas."
-          );
-        }
+        const groupAValues = getGroupValues(form.group_a);
+        const groupBValues = getGroupValues(form.group_b);
 
         response = await runMeanABTest({
           group_a: groupAValues,
@@ -142,7 +143,9 @@ export default function ABTesting() {
         typeof detail === "string"
           ? detail
           : Array.isArray(detail)
-            ? detail.map((item) => item.msg || "Invalid input").join(", ")
+            ? detail
+                .map((item) => item.msg || "Invalid input")
+                .join(", ")
             : err.message || "A/B testing analysis failed."
       );
     } finally {
@@ -150,10 +153,37 @@ export default function ABTesting() {
     }
   };
 
+  const groupAValues =
+    method === "means"
+      ? form.group_a
+          .split(",")
+          .map((value) => Number(value.trim()))
+          .filter((value) => Number.isFinite(value))
+      : [];
+
+  const groupBValues =
+    method === "means"
+      ? form.group_b
+          .split(",")
+          .map((value) => Number(value.trim()))
+          .filter((value) => Number.isFinite(value))
+      : [];
+
+  const groupAMean =
+    groupAValues.length > 0
+      ? calculateMean(groupAValues)
+      : 0;
+
+  const groupBMean =
+    groupBValues.length > 0
+      ? calculateMean(groupBValues)
+      : 0;
+
   return (
     <div className="ab-page">
       <div className="page-title">
         <h1>A/B Testing Analysis</h1>
+
         <p>
           Compare control and treatment groups using frequentist
           hypothesis testing.
@@ -161,12 +191,18 @@ export default function ABTesting() {
       </div>
 
       <div className="ab-grid">
-        <form className="designer-card" onSubmit={runAnalysis}>
+        <form
+          className="designer-card"
+          onSubmit={runAnalysis}
+        >
           <div className="form-section-heading">
             <FlaskConical size={21} />
+
             <div>
               <h3>Experiment Data</h3>
-              <p>Enter your control and treatment observations.</p>
+              <p>
+                Enter your control and treatment observations.
+              </p>
             </div>
           </div>
 
@@ -181,7 +217,10 @@ export default function ABTesting() {
                 setError("");
               }}
             >
-              <option value="means">Compare Group Means</option>
+              <option value="means">
+                Compare Group Means
+              </option>
+
               <option value="proportions">
                 Compare Conversion Rates
               </option>
@@ -308,16 +347,23 @@ export default function ABTesting() {
             disabled={loading}
           >
             {loading ? (
-              <LoaderCircle size={17} className="loading-icon" />
+              <LoaderCircle
+                size={17}
+                className="loading-icon"
+              />
             ) : (
               <BarChart3 size={17} />
             )}
 
-            {loading ? "Analyzing..." : "Run A/B Analysis"}
+            {loading
+              ? "Analyzing..."
+              : "Run A/B Analysis"}
           </button>
 
           {error && (
-            <p className="sample-error">{error}</p>
+            <p className="sample-error">
+              {error}
+            </p>
           )}
         </form>
 
@@ -330,9 +376,9 @@ export default function ABTesting() {
             <h3>Statistical Analysis</h3>
 
             <p>
-              Mean comparisons use Welch's independent two-sample
-              t-test. Conversion comparisons use a two-proportion
-              z-test.
+              Mean comparisons use Welch's independent
+              two-sample t-test. Conversion comparisons use
+              a two-proportion z-test.
             </p>
           </div>
 
@@ -359,18 +405,17 @@ export default function ABTesting() {
             <h3>Interpretation Guide</h3>
 
             <p>
-              A p-value below your chosen significance level provides
-              evidence against the null hypothesis. Statistical
-              significance does not automatically imply business
-              significance.
+              A p-value below your chosen significance level
+              provides evidence against the null hypothesis.
+              Statistical significance does not automatically
+              imply business significance.
             </p>
           </div>
         </div>
       </div>
 
-      {/* Analysis Results */}
-      {/* {result && (
-        <>
+      {result && (
+        <div className="sample-result">
           <div className="result-heading">
             <CheckCircle2 size={21} />
             <h3>Analysis Completed</h3>
@@ -384,28 +429,17 @@ export default function ABTesting() {
             }
             result={result}
           />
-        </>
-      )} */}
-      {result && mode === "means" && (
-        <AnalysisChart
-          title="A/B Group Mean Comparison"
-          labels={["Group A", "Group B"]}
-          values={[
-            groupA
-              .split(",")
-              .map(Number)
-              .reduce((sum, value) => sum + value, 0) /
-              groupA.split(",").length,
 
-            groupB
-              .split(",")
-              .map(Number)
-              .reduce((sum, value) => sum + value, 0) /
-              groupB.split(",").length,
-          ]}
-          chartType="bar"
-          yLabel="Average Outcome"
-        />
+          {method === "means" && (
+            <AnalysisChart
+              title="A/B Group Mean Comparison"
+              labels={["Group A", "Group B"]}
+              values={[groupAMean, groupBMean]}
+              chartType="bar"
+              yLabel="Average Outcome"
+            />
+          )}
+        </div>
       )}
     </div>
   );
