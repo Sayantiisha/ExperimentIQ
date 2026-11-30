@@ -32,6 +32,7 @@ dowhy==0.12
 econml==0.16.0
 
 # Data Visualization
+matplotlib==3.9.4
 plotly==6.0.1
 
 # Testing
@@ -40,3 +41,4 @@ httpx
 
 # Utilities
 joblib
+
