@@ -5,6 +5,16 @@
 
 ExperimentIQ is an end-to-end data science platform designed to analyze A/B tests and estimate causal effects using statistical and machine learning techniques.
 
+##  Project Overview
+
+**ExperimentIQ** is an end-to-end experimentation and causal inference platform designed to help businesses, researchers, and data analysts evaluate experiments and measure the impact of decisions using statistical and causal inference techniques.
+
+The platform provides an integrated environment for designing A/B tests, calculating required sample sizes, analyzing experimental results, and estimating causal effects from observational data.
+
+It combines classical statistical methods, Bayesian analysis, and causal inference techniques through an interactive web-based interface.
+
+ExperimentIQ is designed as a decision-support platform that helps users interpret results, understand uncertainty, and make evidence-based decisions. It does not make autonomous business or scientific decisions.
+
 ## Key Features
 
 - A/B Testing and Statistical Analysis
@@ -16,35 +26,58 @@ ExperimentIQ is an end-to-end data science platform designed to analyze A/B test
 - Synthetic Control
 - Interactive Analytics Dashboard
 
-## Technology Stack
+##  Technology Stack
 
-**Backend:** Python, FastAPI
+| Category | Technologies |
+|---|---|
+| Programming | Python, JavaScript |
+| Data Processing | Pandas, NumPy |
+| Statistics | SciPy, Statsmodels |
+| Machine Learning | Scikit-learn |
+| Bayesian Analysis | PyMC, ArviZ |
+| Causal Inference | DoWhy, EconML |
+| Backend | FastAPI, Pydantic, Uvicorn |
+| Frontend | React.js, Vite |
+| Visualization | Plotly |
+| Testing | Pytest, HTTPX |
+| API Documentation | Swagger / OpenAPI |
+| Deployment | Render, Vercel |
+| Version Control | Git, GitHub |
 
-**Frontend:** React, Vite, JavaScript
+ ## System Architecture
 
-**Data Science:** Pandas, NumPy, SciPy, Statsmodels, Scikit-learn
+ExperimentIQ follows a frontend-backend architecture.
 
-**Causal Inference:** DoWhy, EconML
+```text
+             USER
+               |
+               v
+       REACT FRONTEND
+          (Vite)
+               |
+          REST API
+               |
+               v
+        FASTAPI BACKEND
+               |
+       -----------------
+       |       |       |
+       v       v       v
+   Statistical Causal  Data
+    Analysis  Analysis Processing
+       |       |       |
+       -----------------
+               |
+               v
+       RESULTS & METRICS
+               |
+               v
+       PLOTLY VISUALIZATION
+               |
+               v
+       INTERACTIVE DASHBOARD
+```
 
-**Bayesian Analysis:** PyMC, ArviZ
-
-**Visualization:** Plotly
-
-## Project Status
-
-Phase 1: Environment and Project Setup
-
-- [x] Project structure created
-- [x] Python environment configured
-- [x] FastAPI backend created
-- [x] React frontend created
-- [x] Frontend-backend connection established
-- [ ] Statistical analysis modules
-- [ ] Causal inference modules
-- [ ] Dashboard development
-- [ ] Testing and deployment
-
-## Running the Project
 
 ### Backend
 
@@ -53,9 +86,9 @@ cd backend
 python -m uvicorn app.main:app --reload
 ```
 
-Backend URL: http://127.0.0.1:8000
+Backend URL: https://experimentiq-uc8n.onrender.com/
 
-API documentation: http://127.0.0.1:8000/docs
+API documentation: https://experimentiq-uc8n.onrender.com//docs
 
 ### Frontend
 
@@ -65,4 +98,4 @@ npm install
 npm run dev
 ```
 
-Frontend URL: http://localhost:5173
+Frontend URL: https://experiment-iq-pi.vercel.app/
