@@ -246,19 +246,62 @@ def sequential_test(request: SequentialTestingRequest):
 # BAYESIAN A/B TESTING
 # ==========================================
 
+# @router.post("/ab-test/bayesian")
+# def bayesian_test(request: BayesianABRequest):
+
+#     try:
+#         if request.successes_a > request.total_a:
+#             raise ValueError(
+#                 "Group A successes cannot exceed total observations."
+#             )
+
+#         if request.successes_b > request.total_b:
+#             raise ValueError(
+#                 "Group B successes cannot exceed total observations."
+#             )
+
+#         result = bayesian_ab_test(
+#             successes_a=request.successes_a,
+#             total_a=request.total_a,
+#             successes_b=request.successes_b,
+#             total_b=request.total_b,
+#             draws=request.draws,
+#             tune=request.tune,
+#             random_seed=request.random_seed,
+#         )
+
+#         return {
+#             "status": "success",
+#             "analysis": "Bayesian A/B Testing",
+#             "result": result,
+#         }
+
+#     except Exception as error:
+#         raise HTTPException(
+#             status_code=400,
+#             detail=str(error),
+#         )
+
+
+# ==========================================
+# BAYESIAN A/B TESTING
+# ==========================================
+
 @router.post("/ab-test/bayesian")
 def bayesian_test(request: BayesianABRequest):
 
     try:
-        if request.successes_a > request.total_a:
-            raise ValueError(
-                "Group A successes cannot exceed total observations."
-            )
+        if request.total_a <= 0 or request.total_b <= 0:
+            raise ValueError("Group sizes must be positive.")
 
-        if request.successes_b > request.total_b:
-            raise ValueError(
-                "Group B successes cannot exceed total observations."
-            )
+        if not 0 <= request.successes_a <= request.total_a:
+            raise ValueError("Invalid conversion count for Group A.")
+
+        if not 0 <= request.successes_b <= request.total_b:
+            raise ValueError("Invalid conversion count for Group B.")
+
+        if request.draws < 500:
+            raise ValueError("Draws must be at least 500.")
 
         result = bayesian_ab_test(
             successes_a=request.successes_a,
@@ -276,7 +319,7 @@ def bayesian_test(request: BayesianABRequest):
             "result": result,
         }
 
-    except Exception as error:
+    except (ValueError, TypeError) as error:
         raise HTTPException(
             status_code=400,
             detail=str(error),
